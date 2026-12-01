@@ -3,7 +3,7 @@ import { Img, staticFile } from "remotion";
 
 /**
  * Celular em perspectiva, feito em CSS (como o da Plano Alto), mostrando uma tela real do app
- * (public/telas, capturas do app nativo em 780 × 1688). `children` são peças que saltam da tela.
+ * (public/telas, 780 × 1688, montadas por `ferramentas/montar-telas.py`). `children` são peças que saltam da tela.
  */
 export function Telefone({ tela, telas, transform, largura = 560, style, children }: {
   tela?: string;

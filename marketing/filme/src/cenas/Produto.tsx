@@ -4,12 +4,15 @@ import { entre, Pilula, Rotulo, salto, Semaforo, Titulo, useSegundos } from "../
 import { Telefone } from "../Telefone";
 import { falaNaCena, VOZES } from "../tempo";
 
-/** As telas reais do app, na ordem do uso: busca pela caixa → postos → mapa → detalhe do posto. */
+/**
+ * As telas reais do app (redesenho v3), na ordem do uso: busca pela caixa → postos → detalhe do posto.
+ * O mapa ficou de fora: o DF em 3D da cena anterior já mostra a rede, e a versão web, de onde vêm as capturas,
+ * não tem mapa.
+ */
 const SEQUENCIA: Array<[string, number]> = [
-  ["app-busca-v3.webp", 0],
-  ["app-postos-v3.webp", 1.15],
-  ["app-mapa-v4.webp", 2.2],
-  ["app-posto-v3.webp", 3.1],
+  ["app-busca-v5.webp", 0],
+  ["app-postos-v5.webp", 1.45],
+  ["app-posto-v5.webp", 2.75],
 ];
 
 /** O produto: o celular entra em perspectiva e mostra o caminho real no app; os selos saltam da tela. */
@@ -39,13 +42,13 @@ export function CenaProduto() {
         transform={`translateY(${(1 - entra) * 420}px) rotateY(${-16 - (1 - entra) * 22 + entre(t, 1, 4.7, 0, 4)}deg) rotateX(${9 + (1 - entra) * 10}deg) rotateZ(2deg)`}
       />
       {selo1 > 0.001 ? (
-        <Pilula style={{ position: "absolute", left: 70, top: 1068, fontSize: 38, transform: `translateX(${(1 - selo1) * 140}px) scale(${0.8 + 0.2 * selo1})`, opacity: Math.min(1, selo1 * 1.5) }}>
+        <Pilula style={{ position: "absolute", left: 70, top: 1556, fontSize: 38, transform: `translateX(${(1 - selo1) * 140}px) scale(${0.8 + 0.2 * selo1})`, opacity: Math.min(1, selo1 * 1.5) }}>
           <Semaforo nivel="alto" tamanho={46} /> Tem bastante
         </Pilula>
       ) : null}
       {selo2 > 0.001 ? (
         <Pilula style={{ position: "absolute", left: 600, top: 880, transform: `translateX(${(1 - selo2) * -140}px) scale(${0.8 + 0.2 * selo2})`, opacity: Math.min(1, selo2 * 1.5) }} fundo={COR.menta} cor={COR.noite}>
-          Aberto agora · fecha às 18h
+          Aberto agora · fecha às 19h
         </Pilula>
       ) : null}
     </AbsoluteFill>

@@ -8,6 +8,8 @@ import { entre, Pilula, Rotulo, salto, Semaforo, useSegundos } from "../pecas";
 import { falaNaCena } from "../tempo";
 
 const hora = RESUMO.atualizadoEm.slice(11, 16).replace(":", "h");
+/** Dia dos dados ("30/11"): o filme é renderizado num dia e os dados podem ser da véspera. */
+const dia = `${RESUMO.atualizadoEm.slice(8, 10)}/${RESUMO.atualizadoEm.slice(5, 7)}`;
 const DESTAQUE = "UBS 06 TAGUATINGA";
 const centro = (() => {
   const p = mapa.postos.find((x) => x.nome === DESTAQUE) ?? mapa.postos[0];
@@ -76,7 +78,7 @@ export function CenaProva() {
 
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 620, background: `linear-gradient(${COR.noite} 0%, ${COR.noite}e0 55%, ${COR.noite}00 100%)` }} />
       <div style={{ position: "absolute", left: 90, top: 190, opacity: entre(t, fala - 0.3, fala + 0.2) }}>
-        <Rotulo>LOSARTANA 50 MG · HOJE, {hora}</Rotulo>
+        <Rotulo>LOSARTANA 50 MG · DADOS DE {dia}, {hora}</Rotulo>
         <div style={{ marginTop: 28, fontFamily: LETRA, fontWeight: 800, fontSize: 104, lineHeight: 1.08, letterSpacing: "-0.015em", color: COR.papel, fontVariantNumeric: "tabular-nums" }}>
           <div>
             <span style={{ color: COR.menta }}>{conta}</span> de {RESUMO.total}

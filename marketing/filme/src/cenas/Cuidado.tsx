@@ -54,8 +54,8 @@ export function CenaCuidado() {
       </div>
       <Telefone
         telas={[
-          { tela: "app-meus-v3.webp", opacidade: 1 - maior },
-          { tela: "app-meus-maior-v3.webp", opacidade: maior, escala: 1 + 0.03 * (1 - maior) },
+          { tela: "app-meus-v5.webp", opacidade: 1 - maior },
+          { tela: "app-meus-maior-v5.webp", opacidade: maior, escala: 1 + 0.03 * (1 - maior) },
         ]}
         largura={520}
         style={{ left: 290, top: 700, opacity: Math.min(1, entra * 1.4) }}
