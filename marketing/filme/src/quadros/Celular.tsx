@@ -18,7 +18,7 @@ export function QuadroCelular() {
         <Titulo style={{ marginTop: 28 }} tamanho={92} linhas={[["Veja", "o", "posto", "mais"], ["perto", "e", "*ligue", "*antes."]]} />
       </div>
 
-      <Telefone tela="app-posto-v3.webp" largura={560} style={{ left: 300, top: 590 }} transform="rotateY(-16deg) rotateX(9deg) rotateZ(2deg)" />
+      <Telefone tela="app-posto-v5.webp" largura={560} style={{ left: 300, top: 590 }} transform="rotateY(-16deg) rotateX(9deg) rotateZ(2deg)" />
 
       {/* Peças que saltam da tela, em camadas na frente do celular. */}
       <Pilula style={{ position: "absolute", left: 70, top: 1068, fontSize: 38 }}>

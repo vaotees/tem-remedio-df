@@ -6,8 +6,10 @@ import { COR, H, LETRA, W } from "../marca";
 import { Pilula, Rotulo, Semaforo, Titulo } from "../pecas";
 
 const hora = RESUMO.atualizadoEm.slice(11, 16).replace(":", "h");
+/** Dia dos dados ("30/11"): o filme é renderizado num dia e os dados podem ser da véspera. */
+const dia = `${RESUMO.atualizadoEm.slice(8, 10)}/${RESUMO.atualizadoEm.slice(5, 7)}`;
 
-/** Prova com dados reais: o DF em relevo e as 154 farmácias de UBS, com a losartana de hoje. */
+/** Prova com dados reais: o DF em relevo e as farmácias de UBS, com a losartana de hoje. */
 export function QuadroMapa() {
   const { contagem } = RESUMO;
   return (
@@ -45,7 +47,7 @@ export function QuadroMapa() {
       {/* Faixa escura no alto para o título. */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 620, background: `linear-gradient(${COR.noite} 0%, ${COR.noite}e0 55%, ${COR.noite}00 100%)` }} />
       <div style={{ position: "absolute", left: 90, top: 190 }}>
-        <Rotulo>LOSARTANA 50 MG · HOJE, {hora}</Rotulo>
+        <Rotulo>LOSARTANA 50 MG · DADOS DE {dia}, {hora}</Rotulo>
         <Titulo
           style={{ marginTop: 28 }}
           tamanho={104}
