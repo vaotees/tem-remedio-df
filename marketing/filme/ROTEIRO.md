@@ -24,7 +24,7 @@ Arco: **problema → virada → prova → produto → cuidado → ação**.
 
 ## Som
 
-- **Narração** na mesma voz do filme da Plano Alto (Gemini, `pt-br-advisor-1`), num tom calmo e acolhedor (`voz.mjs`). O Instagram pede o rótulo de IA em Reels com voz gerada.
+- **Narração** com voz do Gemini (`pt-br-advisor-1`), num tom calmo e acolhedor (`voz.mjs`). O Instagram pede o rótulo de IA em Reels com voz gerada.
 - **Música**: "Infinity", de Arulo (Mixkit, licença gratuita da Mixkit), em `public/musica.mp3`. Começa no segundo 10 da faixa, para o pico (17 s) cair no encaixe da cápsula.
 - **Efeitos** sintetizados com o ffmpeg: "clique" do encaixe, "pops" das cápsulas subindo no mapa, toque do botão.
 - **Volume final** em −14 LUFS (o padrão das redes).

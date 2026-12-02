@@ -9,7 +9,7 @@ import { COR } from "./marca";
 import { Cena } from "./pecas";
 import { CENA, DURACAO, duracaoCena, EFEITOS, f, FALA, FPS, MUSICA, VOZES } from "./tempo";
 
-/** Volume da música: entra suave, abaixa enquanto a voz fala e some no fim (mesma regra do filme da Plano Alto). */
+/** Volume da música: entra suave, abaixa enquanto a voz fala e some no fim. */
 function volumeMusica(quadro: number) {
   const t = quadro / FPS;
   let v = MUSICA.volume;

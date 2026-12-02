@@ -1,4 +1,4 @@
-// Narração do filme na mesma voz do filme da Plano Alto (Gemini, pt-br-advisor-1), uma frase por arquivo.
+// Narração do filme com voz do Gemini (pt-br-advisor-1), uma frase por arquivo.
 // Na pasta marketing/filme:  node voz.mjs
 // Gera public/voz/frase-N-<marca>.wav e src/dados/voz.json com a duração de cada frase. Frase que já existe
 // com o mesmo texto não é gerada de novo. A chave fica em .env.local (GEMINI_API_KEY=...), que não vai para o Git.

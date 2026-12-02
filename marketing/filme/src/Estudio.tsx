@@ -5,7 +5,6 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 
 /**
  * Reflexos de estúdio gerados no próprio Three.js (sem baixar HDRI): dão o brilho de verniz nas cápsulas.
- * Mesma receita do filme da Plano Alto (marketing/filme-3d do projeto Drone).
  */
 export function Reflexos({ intensidade = 0.7 }: { intensidade?: number }) {
   const { gl, scene } = useThree();
