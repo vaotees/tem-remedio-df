@@ -101,8 +101,8 @@ export function Semaforo({ nivel, tamanho = 40 }: { nivel: "alto" | "baixo" | "c
 }
 
 /**
- * Entrada e saída de cena: sobe de baixo com desfoque e sai para cima, como um golpe de câmera
- * (o mesmo do filme da Plano Alto). `duracao` é a duração da cena em segundos.
+ * Entrada e saída de cena: sobe de baixo com desfoque e sai para cima, como um golpe de câmera.
+ * `duracao` é a duração da cena em segundos.
  */
 export function Cena({ duracao, children, entrada = true, saida = true, fundo }: { duracao: number; children: ReactNode; entrada?: boolean; saida?: boolean; fundo?: string }) {
   const t = useSegundos();
