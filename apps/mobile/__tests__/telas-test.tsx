@@ -48,6 +48,9 @@ jest.mock("@/componentes/MapaPostos", () => {
     get MAPA_DISPONIVEL() {
       return mockMapa.web ? web.MAPA_DISPONIVEL : nativo.MAPA_DISPONIVEL;
     },
+    get AVISO_SEM_MAPA() {
+      return mockMapa.web ? web.AVISO_SEM_MAPA : nativo.AVISO_SEM_MAPA;
+    },
     MapaPostos: (props: Parameters<MockModulo["MapaPostos"]>[0]) =>
       mockMapa.web ? <web.MapaPostos {...props} /> : <nativo.MapaPostos {...props} />,
   };

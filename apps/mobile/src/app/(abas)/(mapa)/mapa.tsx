@@ -7,7 +7,7 @@ import { ComDados } from "@/componentes/ComDados";
 import { Faixa, TituloFaixa } from "@/componentes/Faixa";
 import { Icone } from "@/componentes/Icone";
 import { ItemLista } from "@/componentes/ItemLista";
-import { MAPA_REDE_DISPONIVEL, MapaRede } from "@/componentes/MapaRede";
+import { AVISO_SEM_MAPA_REDE, MAPA_REDE_DISPONIVEL, MapaRede } from "@/componentes/MapaRede";
 import { SeloHorario } from "@/componentes/SeloHorario";
 import { Tela } from "@/componentes/Tela";
 import { Texto } from "@/componentes/Texto";
@@ -87,7 +87,7 @@ interface PropsLista {
   corIcone: string;
 }
 
-/** Na web: aviso discreto e os postos em lista (os mais perto, se a localização deixar). */
+/** Sem mapa (na web e no Android sem a chave do Google Maps): aviso discreto e os postos em lista (os mais perto, se a localização deixar). */
 function ListaSemMapa({ postos, coordenadas, aoAbrir, corIcone }: PropsLista) {
   const ordenados = useMemo(() => {
     if (!coordenadas) return [...postos].sort((a, b) => a.ra.localeCompare(b.ra, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"));
@@ -98,7 +98,7 @@ function ListaSemMapa({ postos, coordenadas, aoAbrir, corIcone }: PropsLista) {
       <View style={estilos.linha}>
         <Icone name="map-outline" size={20} color={corIcone} />
         <Texto variante="legenda" secundario style={estilos.flex}>
-          O mapa aparece no app do celular. Aqui no navegador, os postos em lista.
+          {AVISO_SEM_MAPA_REDE}
         </Texto>
       </View>
       {ordenados.slice(0, NA_LISTA).map((u) => {

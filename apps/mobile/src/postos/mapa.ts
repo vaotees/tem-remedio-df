@@ -1,6 +1,34 @@
+import Constants, { ExecutionEnvironment } from "expo-constants";
+import { Platform } from "react-native";
 import type { Coordenadas } from "./distancia";
 import type { Ordem, PostoComEstoque } from "./postos";
 import { acharRegiao } from "./regioes";
+
+interface Aparelho {
+  plataforma: string;
+  /** O build levou a chave do Google Maps para Android (`extra.mapaAndroid`, posto pelo `app.config.ts`). */
+  chaveAndroid: boolean;
+  /** Rodando no Expo Go, que já traz a chave dele. */
+  expoGo: boolean;
+}
+
+/**
+ * Se o aparelho mostra mapa. No iPhone, sempre (Mapas da Apple). No Android, o mapa é o do Google e só abre
+ * com a chave do Google Maps: sem ela o app fecha ao mostrar um mapa, então o APK sem chave mostra os postos
+ * em lista, como a web. Na web, nunca (os arquivos `.web.tsx` nem carregam o react-native-maps).
+ */
+export function mapaNoAparelho({ plataforma, chaveAndroid, expoGo }: Aparelho): boolean {
+  if (plataforma === "ios") return true;
+  if (plataforma === "android") return chaveAndroid || expoGo;
+  return false;
+}
+
+/** Calculado uma vez, ao abrir o app. */
+export const MAPA_NO_APARELHO = mapaNoAparelho({
+  plataforma: Platform.OS,
+  chaveAndroid: Constants.expoConfig?.extra?.mapaAndroid === true,
+  expoGo: Constants.executionEnvironment === ExecutionEnvironment.StoreClient,
+});
 
 /** O que a tela de postos passa para o mapa (no celular) ou para o substituto da web. */
 export interface PropsMapaPostos {
