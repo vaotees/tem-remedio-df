@@ -317,6 +317,9 @@ describe("lista de postos", () => {
     expect(screen.getByText("Só em algumas unidades")).toBeOnTheScreen();
     // Um botão só, no cartão da tela vazia.
     expect(await screen.findAllByRole("button", { name: "Guardar em Meus remédios" })).toHaveLength(1);
+    // E, para reclamar da falta, a Ouvidoria do GDF.
+    await fireEvent.press(screen.getByRole("button", { name: "Ligar para a Ouvidoria (162)" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("tel:162");
   });
 
   it("remédio que saiu da lista", async () => {
@@ -610,6 +613,79 @@ describe("detalhe do posto", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Enviar no WhatsApp" }));
     expect(Share.share).toHaveBeenCalledWith({ message: expect.stringContaining("UBS 05 Taguatinga") });
+  });
+
+  it("O que levar vem logo depois do remédio, antes de horário, endereço e telefone", async () => {
+    await renderRouter(APP, { initialUrl: "/posto/0010626?produto=8944" });
+    await screen.findByText("O que levar");
+    const titulos = screen.getAllByText(/^(O que levar|Horário|Endereço|Telefone)$/).map((t) => t.props.children as string);
+    expect(titulos).toEqual(["O que levar", "Horário", "Endereço", "Telefone"]);
+    expect(screen.getByText("Cartão do SUS (físico ou digital) ou número SES-DF")).toBeOnTheScreen();
+
+    // A mensagem do WhatsApp leva a mesma lista.
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar no WhatsApp" }));
+    const url = (Linking.openURL as jest.Mock).mock.lastCall[0] as string;
+    expect(decodeURIComponent(url.split("text=")[1]!)).toContain("O que levar:\n• Receita\n• Documento oficial com foto");
+  });
+
+  it("sem telefone oficial: guarda um número só neste celular, liga por ele e apaga", async () => {
+    await renderRouter(APP, { initialUrl: "/posto/0010634?produto=8829" });
+    expect(await screen.findByText("Se você conhece um número deste posto, guarde aqui para ligar depois.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ligar" })).toBeNull();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar um número deste posto" }));
+    expect(screen.getByText("Guardar um número")).toBeOnTheScreen();
+
+    // Número que não é telefone do Brasil: explica e não guarda.
+    await fireEvent.changeText(screen.getByLabelText("Número de telefone"), "12345");
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Esse número não parece um telefone do Brasil. Confira os dígitos e o DDD.")).toBeOnTheScreen();
+    expect(mockArquivos.get("meus-numeros.json")).toBeUndefined();
+
+    await fireEvent.changeText(screen.getByLabelText("Número de telefone"), "61 99123 4567");
+    await fireEvent.press(screen.getByRole("radio", { name: /^Equipe de Saúde da Família\./ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.queryByText("Guardar um número")).toBeNull();
+
+    expect(await screen.findByText("Equipe de Saúde da Família · você guardou")).toBeOnTheScreen();
+    expect(screen.getAllByText("(61) 99123-4567").length).toBeGreaterThan(0);
+    expect(JSON.parse(mockArquivos.get("meus-numeros.json")!)).toEqual({
+      numeros: [{ cnes: "0010634", rotulo: "equipe", numero: "(61) 99123-4567", guardadoEm: expect.any(String) }],
+    });
+
+    // O botão do número e o Ligar do alto ligam para ele.
+    await fireEvent.press(screen.getByRole("button", { name: "Ligar para a sua equipe" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("tel:+5561991234567");
+    // O Ligar do alto fica em outro pedaço da tela: aparece quando a lista guardada avisa a tela toda.
+    const ligar = await screen.findByRole("button", { name: "Ligar" });
+    expect(ligar.props.accessibilityHint).toBe("Liga para o número que você guardou, 6 1, 9 9 1 2 3, 4 5 6 7");
+
+    // O mesmo número de novo: avisa.
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar outro número" }));
+    await fireEvent.changeText(screen.getByLabelText("Número de telefone"), "(61) 99123-4567");
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Você já guardou esse número neste posto.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar este número" }));
+    // Apagar lê o arquivo antes de gravar: a tela muda logo depois do toque, não no mesmo instante.
+    await waitFor(() => expect(screen.queryByText("Equipe de Saúde da Família · você guardou")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Ligar" })).toBeNull());
+    expect(JSON.parse(mockArquivos.get("meus-numeros.json")!)).toEqual({ numeros: [] });
+  });
+
+  it("com telefone oficial: o número oficial não é guardado de novo, e o Ligar do alto continua nele", async () => {
+    await renderRouter(APP, { initialUrl: "/posto/0010626?produto=8944" });
+    await fireEvent.press(await screen.findByRole("button", { name: "Guardar um número deste posto" }));
+    await fireEvent.changeText(screen.getByLabelText("Número de telefone"), "6135639176");
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Esse é o telefone oficial do posto, que já aparece aqui.")).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByLabelText("Número de telefone"), "(61) 3563-0000");
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByText("Farmácia · você guardou")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Ligar" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("tel:+556135639176");
   });
 
   it("controlado: lembra a receita especial; sem telefone, não mostra Ligar", async () => {
@@ -1063,6 +1139,13 @@ describe("Perfil", () => {
     expect(await screen.findByRole("radio", { name: "Normal" })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Normal" }).props.accessibilityState).toEqual({ checked: true });
     expect(screen.getByRole("radio", { name: /^Do celular\./ }).props.accessibilityState).toEqual({ checked: true });
+  });
+
+  it("Ajuda: Reclamar ou elogiar liga para a Ouvidoria do GDF", async () => {
+    await renderRouter(APP, { initialUrl: "/ajuda" });
+    expect(await screen.findByText("Reclamar ou elogiar")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Ligar para a Ouvidoria (162)" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("tel:162");
   });
 
   it("a Ajuda abre pelo ? do Início e o Voltar volta para o Início", async () => {

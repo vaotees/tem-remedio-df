@@ -5,6 +5,7 @@ import { Botao } from "@/componentes/Botao";
 import { Cartao } from "@/componentes/Cartao";
 import { ComDados } from "@/componentes/ComDados";
 import { FaixaAtualizacao } from "@/componentes/FaixaAtualizacao";
+import { Ouvidoria } from "@/componentes/Ouvidoria";
 import { SeloEstoque } from "@/componentes/SeloEstoque";
 import { Tela } from "@/componentes/Tela";
 import { Texto } from "@/componentes/Texto";
@@ -97,6 +98,17 @@ export default function Ajuda() {
         ))}
         <Texto secundario>Remédio controlado precisa da receita especial em 2 vias. Não aceitam xerox.</Texto>
       </Cartao>
+
+      <Cartao>
+        <Texto variante="subtitulo">Telefone do posto</Texto>
+        <Texto>O telefone de cada posto vem do cadastro da Secretaria de Saúde.</Texto>
+        <Texto>
+          Se o posto não tem telefone no app e você conhece um número de lá, como o da farmácia ou o da sua equipe, toque
+          em “Guardar um número deste posto”. Só você vê: fica neste celular.
+        </Texto>
+      </Cartao>
+
+      <Ouvidoria />
 
       <Cartao>
         <Texto variante="subtitulo">Importante</Texto>

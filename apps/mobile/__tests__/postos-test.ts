@@ -259,7 +259,22 @@ describe("links", () => {
       "Telefone: (61) 3563-9176",
       "Horário: das 07h às 22h de segunda a sexta",
       "Como chegar: https://www.google.com/maps/dir/?api=1&destination=-15.851049,-48.047118",
+      "O que levar:",
+      "• Receita",
+      "• Documento oficial com foto",
+      "• Cartão do SUS (físico ou digital) ou número SES-DF",
       "Estoque de hoje às 00h16 (SES-DF). Ligue antes de ir.",
     ]);
+  });
+
+  it("mensagem do remédio controlado: a receita especial entra no que levar", () => {
+    const texto = textoCompartilhar({ ubs, remedio: "Clonazepam", atualizacao: "hoje às 00h16", retirada: "controlado" });
+    expect(texto).toContain("• Receita de controle especial em 2 vias (não aceitam xerox)\nEstoque de hoje");
+  });
+
+  it("mensagem sem remédio (posto aberto pelo mapa): o que levar continua, sem a linha do estoque", () => {
+    const linhas = textoCompartilhar({ ubs, remedio: null, atualizacao: "hoje às 00h16" }).split("\n");
+    expect(linhas[0]).toBe("UBS 05 Taguatinga");
+    expect(linhas.at(-1)).toBe("• Cartão do SUS (físico ou digital) ou número SES-DF");
   });
 });

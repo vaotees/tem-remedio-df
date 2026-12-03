@@ -30,3 +30,14 @@ export const DOCUMENTOS_UBS = [
   "Documento oficial com foto",
   "Cartão do SUS (físico ou digital) ou número SES-DF",
 ] as const;
+
+/** A receita que o remédio controlado exige, além dos documentos de sempre. */
+export const RECEITA_CONTROLADO = "Receita de controle especial em 2 vias (não aceitam xerox)";
+
+/**
+ * O que levar para retirar o remédio: os documentos de sempre e, se for controlado, a receita especial.
+ * Sem remédio escolhido (o posto aberto pelo mapa, por exemplo), só os documentos de sempre.
+ */
+export function documentosParaLevar(retirada?: Retirada | null): string[] {
+  return [...DOCUMENTOS_UBS, ...(retirada === "controlado" ? [RECEITA_CONTROLADO] : [])];
+}
