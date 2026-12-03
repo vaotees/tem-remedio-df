@@ -1,4 +1,4 @@
-import { DOCUMENTOS_UBS, nivelEstoque, normalizarTelefone, TEXTO_RETIRADA, type Snapshot } from "@tem-remedio/shared";
+import { documentosParaLevar, nivelEstoque, normalizarTelefone, TEXTO_RETIRADA, type Snapshot } from "@tem-remedio/shared";
 import { useLocalSearchParams } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Animated, Linking, Platform, Pressable, Share, StyleSheet, View } from "react-native";
@@ -9,6 +9,7 @@ import { EscolherMapa } from "@/componentes/EscolherMapa";
 import { MedidorArco } from "@/componentes/Graficos";
 import { Icone, type NomeIcone } from "@/componentes/Icone";
 import { MapaPosto } from "@/componentes/MapaPosto";
+import { MeusNumeros } from "@/componentes/MeusNumeros";
 import { Surgir, useToque } from "@/componentes/Movimento";
 import { NaoEncontrado } from "@/componentes/NaoEncontrado";
 import { Pictograma } from "@/componentes/Pictograma";
@@ -29,6 +30,7 @@ import {
   textoCompartilhar,
 } from "@/postos/links";
 import { interpretarHorario } from "@/postos/horario";
+import { useMeusNumeros } from "@/postos/meus-numeros";
 import { acharUbs, estoqueNoPosto, temOutraFarmacia } from "@/postos/postos";
 import { ALVO_MINIMO, espaco, RAIO_CARTAO, sombraCartao, useTema } from "@/tema";
 import { formatarAtualizacao } from "@/util/datas";
@@ -73,6 +75,8 @@ async function enviar(texto: string) {
 function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
   const { cores } = useTema();
   const [escolhendoMapa, setEscolhendoMapa] = useState(false);
+  // Os números que a pessoa guardou: sem telefone oficial, o Ligar do alto usa o primeiro deles.
+  const { numeros: guardados } = useMeusNumeros(cnes);
   const ubs = acharUbs(snapshot, cnes, farmacia);
   if (!ubs)
     return (
@@ -88,10 +92,12 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
   const atualizacao = formatarAtualizacao(snapshot.meta.atualizadoEm);
   // Formatado e conferido de novo aqui: um snapshot antigo pode trazer o número como veio do cadastro.
   const numero = normalizarTelefone(ubs.telefone);
-  const telefone = numero ? linkTelefone(numero.exibir) : null;
+  const meuNumero = numero ? null : (guardados[0] ?? null);
+  const telefone = numero ? linkTelefone(numero.exibir) : meuNumero ? linkTelefone(meuNumero.numero) : null;
   const listaOficial = produto ? linkOficial(produto) : null;
   // O leitor de tela fala o número dígito por dígito.
   const telefoneFalado = numero ? telefoneParaLeitor(numero.exibir) : undefined;
+  const levar = documentosParaLevar(produto?.retirada);
   const nome = capitalizarNome(ubs.nome);
 
   return (
@@ -129,8 +135,12 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
             <AcaoRedonda
               titulo="Ligar"
               icone="call"
-              detalhe={numero?.exibir}
-              dica={`Liga para ${telefoneFalado}`}
+              detalhe={numero?.exibir ?? meuNumero?.numero}
+              dica={
+                numero
+                  ? `Liga para ${telefoneFalado}`
+                  : `Liga para o número que você guardou, ${telefoneParaLeitor(meuNumero?.numero ?? "")}`
+              }
               onPress={() => Linking.openURL(telefone)}
             />
           ) : null}
@@ -140,7 +150,7 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
             icone="logo-whatsapp"
             detalhe="Mandar o endereço"
             dica="Abre o WhatsApp com o endereço e o horário deste posto"
-            onPress={() => enviar(textoCompartilhar({ ubs, remedio, atualizacao }))}
+            onPress={() => enviar(textoCompartilhar({ ubs, remedio, atualizacao, retirada: produto?.retirada }))}
           />
         </View>
       </Surgir>
@@ -181,7 +191,16 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
         </Surgir>
       ) : null}
 
+      {/* Logo depois do remédio: quem chega sem a receita ou o cartão do SUS volta sem o remédio. */}
       <Surgir ordem={2}>
+        <CartaoInfo icone="document-text" titulo="O que levar">
+          {levar.map((doc) => (
+            <ItemLevar key={doc} texto={doc} />
+          ))}
+        </CartaoInfo>
+      </Surgir>
+
+      <Surgir ordem={3}>
         <CartaoInfo icone="time" titulo="Horário">
           <Semana horario={ubs.horario} />
           <Texto>{ubs.horario ? capitalizarPrimeira(ubs.horario) : "Horário não informado."}</Texto>
@@ -191,7 +210,7 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
         </CartaoInfo>
       </Surgir>
 
-      <Surgir ordem={3}>
+      <Surgir ordem={4}>
         <CartaoInfo icone="location" titulo="Endereço">
           <Texto selectable>{ubs.endereco}</Texto>
           <Texto secundario>
@@ -201,7 +220,7 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
         </CartaoInfo>
       </Surgir>
 
-      <Surgir ordem={4}>
+      <Surgir ordem={5}>
         <CartaoInfo icone="call" titulo="Telefone">
           <Texto selectable accessibilityLabel={telefoneFalado}>
             {numero?.exibir ??
@@ -209,16 +228,7 @@ function Detalhe({ snapshot, cnes, farmacia, codigoProduto }: Props) {
                 ? "O telefone que a SES-DF informou para este posto está com erro."
                 : "A SES-DF não informou o telefone deste posto.")}
           </Texto>
-        </CartaoInfo>
-      </Surgir>
-
-      <Surgir ordem={5}>
-        <CartaoInfo icone="document-text" titulo="O que levar">
-          {[...DOCUMENTOS_UBS, ...(produto?.retirada === "controlado" ? ["Receita de controle especial em 2 vias (não aceitam xerox)"] : [])].map(
-            (doc) => (
-              <ItemLevar key={doc} texto={doc} />
-            ),
-          )}
+          <MeusNumeros cnes={ubs.cnes} oficial={numero?.exibir ?? null} />
         </CartaoInfo>
       </Surgir>
 
