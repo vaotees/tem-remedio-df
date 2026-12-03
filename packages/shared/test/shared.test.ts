@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   calcularDias,
   dataNoFuturo,
+  documentosParaLevar,
+  DOCUMENTOS_UBS,
   LIMITES_SNAPSHOT,
   linkOficialPermitido,
   nivelEstoque,
   normalizar,
   normalizarTelefone,
+  RECEITA_CONTROLADO,
   snapshotSchema,
   VERSAO_SCHEMA,
   type Snapshot,
@@ -212,5 +215,13 @@ describe("normalizarTelefone", () => {
     expect(normalizarTelefone("(01) 3563-9176")).toBeNull();
     expect(normalizarTelefone("")).toBeNull();
     expect(normalizarTelefone(null)).toBeNull();
+  });
+});
+
+describe("documentosParaLevar", () => {
+  it("os documentos de sempre; o controlado leva também a receita especial", () => {
+    expect(documentosParaLevar("qualquer_ubs")).toEqual([...DOCUMENTOS_UBS]);
+    expect(documentosParaLevar(null)).toEqual([...DOCUMENTOS_UBS]);
+    expect(documentosParaLevar("controlado")).toEqual([...DOCUMENTOS_UBS, RECEITA_CONTROLADO]);
   });
 });

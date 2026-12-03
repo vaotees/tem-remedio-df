@@ -18,6 +18,7 @@ import { ItemLista } from "@/componentes/ItemLista";
 import { AVISO_SEM_MAPA, MAPA_DISPONIVEL, MapaPostos } from "@/componentes/MapaPostos";
 import { NumeroAnimado, Surgir, useToque } from "@/componentes/Movimento";
 import { NaoEncontrado } from "@/componentes/NaoEncontrado";
+import { Ouvidoria } from "@/componentes/Ouvidoria";
 import { Pictograma } from "@/componentes/Pictograma";
 import { PerguntarOrigem, ProcurandoLocalizacao, SituacaoOrigem } from "@/componentes/OrigemPostos";
 import { SeloEstoque } from "@/componentes/SeloEstoque";
@@ -469,6 +470,7 @@ function Vazio({ produto, paraGuardar }: { produto: Produto; paraGuardar: NovoRe
         a algum posto.
       </Texto>
       <BotaoGuardar remedio={paraGuardar} principal />
+      <Ouvidoria dentroDeCartao />
     </Cartao>
   );
 }

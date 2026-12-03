@@ -1,4 +1,11 @@
-import { linkOficialPermitido, normalizarTelefone, type Produto, type Ubs } from "@tem-remedio/shared";
+import {
+  documentosParaLevar,
+  linkOficialPermitido,
+  normalizarTelefone,
+  type Produto,
+  type Retirada,
+  type Ubs,
+} from "@tem-remedio/shared";
 import { capitalizarNome } from "@/busca/remedios";
 
 /**
@@ -65,6 +72,17 @@ export function telefoneParaLeitor(telefone: string): string {
     .join(", ");
 }
 
+/**
+ * Ouvidoria-Geral do DF (Central 162): reclamação, elogio ou denúncia sobre o atendimento, inclusive
+ * remédio em falta. Ligação gratuita de fixo e de celular. Não é canal de informação: não serve para
+ * perguntar o telefone de um posto. Horário conferido em ouvidoria.df.gov.br/canal-atendimento-162 (03/12/2026).
+ */
+export const OUVIDORIA = {
+  numero: "162",
+  link: "tel:162",
+  horario: "De segunda a sexta, das 7h às 21h. Sábados, domingos e feriados, das 8h às 18h.",
+} as const;
+
 /** "72155000" → "72155-000". */
 export function formatarCep(cep: string): string {
   return cep.replace(/^(\d{5})(\d{3})$/, "$1-$2");
@@ -85,10 +103,16 @@ interface Compartilhar {
   remedio: string | null;
   /** "hoje às 00h16" */
   atualizacao: string;
+  /** Regra de retirada do remédio: o controlado leva a receita especial na lista do que levar. */
+  retirada?: Retirada | null;
 }
 
-/** Mensagem para mandar no WhatsApp: o filho manda para a mãe, ou a pessoa guarda para si. */
-export function textoCompartilhar({ ubs, remedio, atualizacao }: Compartilhar): string {
+/**
+ * Mensagem para mandar no WhatsApp: o filho manda para a mãe, ou a pessoa guarda para si.
+ * Vai junto o que levar, um item por linha: quem chega sem a receita ou o cartão do SUS volta sem o remédio.
+ * Só o telefone oficial: os números que a pessoa guardou ficam só no celular dela.
+ */
+export function textoCompartilhar({ ubs, remedio, atualizacao, retirada }: Compartilhar): string {
   const numero = normalizarTelefone(ubs.telefone);
   return [
     remedio && `${remedio}`,
@@ -97,6 +121,8 @@ export function textoCompartilhar({ ubs, remedio, atualizacao }: Compartilhar): 
     numero && `Telefone: ${numero.exibir}`,
     ubs.horario && `Horário: ${ubs.horario}`,
     `Como chegar: ${linkGoogleMaps(ubs)}`,
+    "O que levar:",
+    ...documentosParaLevar(retirada).map((doc) => `• ${doc}`),
     remedio && `Estoque de ${atualizacao} (SES-DF). Ligue antes de ir.`,
   ]
     .filter(Boolean)
