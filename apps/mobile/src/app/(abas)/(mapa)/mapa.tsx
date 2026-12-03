@@ -2,12 +2,12 @@ import type { Snapshot, Ubs } from "@tem-remedio/shared";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Botao } from "@/componentes/Botao";
 import { ComDados } from "@/componentes/ComDados";
+import { Faixa, TituloFaixa } from "@/componentes/Faixa";
 import { Icone } from "@/componentes/Icone";
 import { ItemLista } from "@/componentes/ItemLista";
-import { MAPA_REDE_DISPONIVEL, MapaRede } from "@/componentes/MapaRede";
+import { AVISO_SEM_MAPA_REDE, MAPA_REDE_DISPONIVEL, MapaRede } from "@/componentes/MapaRede";
 import { SeloHorario } from "@/componentes/SeloHorario";
 import { Tela } from "@/componentes/Tela";
 import { Texto } from "@/componentes/Texto";
@@ -27,21 +27,21 @@ const NA_LISTA = 10;
  */
 export default function Mapa() {
   const { cores } = useTema();
+  const titulo = <TituloFaixa titulo="Mapa dos postos" subtitulo="Todas as farmácias de UBS do DF" />;
   if (!MAPA_REDE_DISPONIVEL) {
     return (
-      <Tela>
-        <Texto variante="titulo">Mapa dos postos</Texto>
+      <Tela faixa={titulo}>
         <ComDados>{(snapshot) => <Conteudo snapshot={snapshot} />}</ComDados>
       </Tela>
     );
   }
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={[estilos.fixa, { backgroundColor: cores.fundo }]}>
+    <View style={[estilos.fixa, { backgroundColor: cores.fundo }]}>
+      <Faixa>{titulo}</Faixa>
       <View style={estilos.conteudoFixo}>
-        <Texto variante="titulo">Mapa dos postos</Texto>
         <ComDados>{(snapshot) => <Conteudo snapshot={snapshot} />}</ComDados>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -87,7 +87,7 @@ interface PropsLista {
   corIcone: string;
 }
 
-/** Na web: aviso discreto e os postos em lista (os mais perto, se a localização deixar). */
+/** Sem mapa (na web e no Android sem a chave do Google Maps): aviso discreto e os postos em lista (os mais perto, se a localização deixar). */
 function ListaSemMapa({ postos, coordenadas, aoAbrir, corIcone }: PropsLista) {
   const ordenados = useMemo(() => {
     if (!coordenadas) return [...postos].sort((a, b) => a.ra.localeCompare(b.ra, "pt-BR") || a.nome.localeCompare(b.nome, "pt-BR"));
@@ -98,7 +98,7 @@ function ListaSemMapa({ postos, coordenadas, aoAbrir, corIcone }: PropsLista) {
       <View style={estilos.linha}>
         <Icone name="map-outline" size={20} color={corIcone} />
         <Texto variante="legenda" secundario style={estilos.flex}>
-          O mapa aparece no app do celular. Aqui no navegador, os postos em lista.
+          {AVISO_SEM_MAPA_REDE}
         </Texto>
       </View>
       {ordenados.slice(0, NA_LISTA).map((u) => {

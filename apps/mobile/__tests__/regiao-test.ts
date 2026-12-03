@@ -1,7 +1,7 @@
 import type { Snapshot } from "@tem-remedio/shared";
 import { distanciaKm } from "@/postos/distancia";
 import type { Localizacao } from "@/postos/localizacao";
-import { enquadrar, POSTOS_NA_PRIMEIRA_VISTA, resumoDoMapa } from "@/postos/mapa";
+import { enquadrar, mapaNoAparelho, POSTOS_NA_PRIMEIRA_VISTA, resumoDoMapa } from "@/postos/mapa";
 import { decidirOrdem } from "@/postos/origem";
 import { ehUnidadePrisional, postosComEstoque, type Ordem } from "@/postos/postos";
 import { ARQUIVO_REGIAO, lerEscolhaRegiao } from "@/postos/regiao-escolhida";
@@ -139,5 +139,21 @@ describe("mapa", () => {
   it("resumo para o leitor de tela", () => {
     expect(resumoDoMapa(1)).toBe("Mapa com 1 posto que tem hoje.");
     expect(resumoDoMapa(12)).toBe("Mapa com 12 postos que têm hoje.");
+  });
+});
+
+describe("mapaNoAparelho", () => {
+  it("no iPhone o mapa aparece sempre (Mapas da Apple, sem chave)", () => {
+    expect(mapaNoAparelho({ plataforma: "ios", chaveAndroid: false, expoGo: false })).toBe(true);
+  });
+
+  it("no Android, só com a chave do Google Maps no build ou no Expo Go: sem chave, o app fecharia ao mostrar o mapa", () => {
+    expect(mapaNoAparelho({ plataforma: "android", chaveAndroid: false, expoGo: false })).toBe(false);
+    expect(mapaNoAparelho({ plataforma: "android", chaveAndroid: true, expoGo: false })).toBe(true);
+    expect(mapaNoAparelho({ plataforma: "android", chaveAndroid: false, expoGo: true })).toBe(true);
+  });
+
+  it("na web, nunca", () => {
+    expect(mapaNoAparelho({ plataforma: "web", chaveAndroid: true, expoGo: false })).toBe(false);
   });
 });
