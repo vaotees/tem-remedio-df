@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { capitalizarNome } from "@/busca/remedios";
 import { distanciaKm, formatarDistancia, type Coordenadas } from "@/postos/distancia";
+import { MAPA_NO_APARELHO } from "@/postos/mapa";
 import { ALVO_MINIMO, espaco, RAIO_CARTAO, sombraCartao, useTema } from "@/tema";
 import { Botao } from "./Botao";
 import { Icone } from "./Icone";
@@ -11,8 +12,11 @@ import { SeloHorario } from "./SeloHorario";
 import { Dica } from "./Dica";
 import { Texto } from "./Texto";
 
-/** No celular o mapa existe. Na web, não (ver `MapaRede.web.tsx`). */
-export const MAPA_REDE_DISPONIVEL = true;
+/** No iPhone o mapa existe; no Android, só com a chave do Google Maps (ver `mapaNoAparelho`). Na web, não (ver `MapaRede.web.tsx`). */
+export const MAPA_REDE_DISPONIVEL = MAPA_NO_APARELHO;
+
+/** O aviso da aba Mapa quando não há mapa (Android sem a chave do Google Maps). */
+export const AVISO_SEM_MAPA_REDE = "Neste celular, os postos aparecem em lista.";
 
 export interface PropsMapaRede {
   postos: Ubs[];

@@ -15,7 +15,7 @@ import { Filtro } from "@/componentes/Filtro";
 import { contarNiveis, LegendaNiveis, LEGENDA_NIVEL, MedidorDias, Rosca } from "@/componentes/Graficos";
 import { Icone } from "@/componentes/Icone";
 import { ItemLista } from "@/componentes/ItemLista";
-import { MAPA_DISPONIVEL, MapaPostos } from "@/componentes/MapaPostos";
+import { AVISO_SEM_MAPA, MAPA_DISPONIVEL, MapaPostos } from "@/componentes/MapaPostos";
 import { NumeroAnimado, Surgir, useToque } from "@/componentes/Movimento";
 import { NaoEncontrado } from "@/componentes/NaoEncontrado";
 import { Ouvidoria } from "@/componentes/Ouvidoria";
@@ -442,14 +442,14 @@ function ItemPosto({ posto, onPress, ref }: { posto: PostoComEstoque; onPress: (
   );
 }
 
-/** Na web não há mapa: um aviso pequeno, para ninguém procurar o botão. */
+/** Sem mapa (na web e no Android sem a chave do Google Maps): um aviso pequeno, para ninguém procurar o botão. */
 function SemMapa() {
   const { cores } = useTema();
   return (
     <View style={estilos.linha}>
       <Icone name="map-outline" size={20} color={cores.textoSecundario} />
       <Texto variante="legenda" secundario style={estilos.flex}>
-        O mapa dos postos aparece no app do celular. Aqui no navegador, só a lista.
+        {AVISO_SEM_MAPA}
       </Texto>
     </View>
   );

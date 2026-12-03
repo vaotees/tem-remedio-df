@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { descreverPosto } from "@/postos/descricao";
-import { enquadrar, resumoDoMapa, type PropsMapaPostos } from "@/postos/mapa";
+import { enquadrar, MAPA_NO_APARELHO, resumoDoMapa, type PropsMapaPostos } from "@/postos/mapa";
 import type { PostoComEstoque } from "@/postos/postos";
 import { ALVO_MINIMO, espaco, RAIO_CARTAO, sombraCartao, useTema } from "@/tema";
 import { Botao } from "./Botao";
@@ -13,8 +13,14 @@ import { ICONE_NIVEL, SeloEstoque } from "./SeloEstoque";
 import { SeloHorario } from "./SeloHorario";
 import { Texto } from "./Texto";
 
-/** No celular o mapa existe. Na web, não (ver `MapaPostos.web.tsx`): a tela mostra só a lista. */
-export const MAPA_DISPONIVEL = true;
+/**
+ * No iPhone o mapa existe; no Android, só com a chave do Google Maps no build (ver `mapaNoAparelho`).
+ * Na web, não (ver `MapaPostos.web.tsx`). Sem mapa, a tela mostra só a lista.
+ */
+export const MAPA_DISPONIVEL = MAPA_NO_APARELHO;
+
+/** O aviso da lista quando não há mapa (Android sem a chave do Google Maps). */
+export const AVISO_SEM_MAPA = "Neste celular, os postos aparecem só em lista.";
 
 const chaveDoPosto = (p: PostoComEstoque) => `${p.ubs.cnes}-${p.ubs.farmacia}`;
 
