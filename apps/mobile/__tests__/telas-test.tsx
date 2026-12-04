@@ -1,6 +1,6 @@
 import { fireEvent, renderRouter, screen, waitFor, within } from "expo-router/testing-library";
 import type { Snapshot } from "@tem-remedio/shared";
-import { AccessibilityInfo, Linking, Share, StyleSheet, TextInput } from "react-native";
+import { AccessibilityInfo, Linking, ScrollView, Share, StyleSheet, TextInput } from "react-native";
 import { queryClient } from "@/dados/consultas";
 import { carregarPreferencias, reiniciarPreferencias } from "@/preferencias/preferencias";
 import { ALVO_MINIMO } from "@/tema";
@@ -1171,5 +1171,19 @@ describe("Mapa", () => {
     expect(r.getPathname()).toBe("/posto/0010626");
     await fireEvent.press(await screen.findByRole("button", { name: "Voltar" }));
     expect(r.getPathname()).toBe("/mapa");
+  });
+
+  it("ao tocar num pino, a tela rola até o cartão do posto (com letra grande, ele ficaria atrás do menu)", async () => {
+    // No Jest, o `scrollToEnd` do ScrollView é um jest.fn() compartilhado (mock do react-native).
+    const rolarAteOFim = jest.mocked(ScrollView.prototype.scrollToEnd);
+    const medida = { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 240 } } };
+    await renderRouter(APP, { initialUrl: "/mapa" });
+    expect(await screen.findByText("O mais perto de você")).toBeOnTheScreen();
+    rolarAteOFim.mockClear();
+    // Na abertura, o cartão do posto mais perto não puxa a tela: quem abre a aba quer ver o mapa.
+    expect(screen.getByTestId("cartao-posto-rede").props.onLayout).toBeUndefined();
+    await fireEvent.press(screen.getByTestId("pino-rede-0010626"));
+    await fireEvent(screen.getByTestId("cartao-posto-rede"), "layout", medida);
+    expect(rolarAteOFim).toHaveBeenCalledTimes(1);
   });
 });
