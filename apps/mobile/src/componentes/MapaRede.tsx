@@ -23,6 +23,12 @@ export interface PropsMapaRede {
   /** Localização da pessoa, quando ela deixou usar: o mapa começa perto dela e o cartão diz a distância. */
   origem: Coordenadas | null;
   aoAbrir: (ubs: Ubs) => void;
+  /**
+   * Depois de um toque num pino, quando o cartão do posto aparece (ou muda de tamanho). A aba Mapa rola até
+   * ele: com letra grande, o cartão não cabe junto com o mapa e ficaria atrás do menu. Na abertura da tela
+   * (cartão do posto mais perto), não chama: quem abre a aba quer ver o mapa.
+   */
+  aoMostrarCartao?: () => void;
 }
 
 /** Azul da marca nos dois temas: no Android o mapa continua claro no tema escuro. Ícone branco: 6,6:1. */
@@ -37,7 +43,7 @@ const chave = (u: Ubs) => `${u.cnes}-${u.farmacia}`;
  * Todas as farmácias de UBS num mapa, sem remédio escolhido: para saber onde fica o posto mais perto
  * e se está aberto. Os pinos são da cor do app (não do semáforo: aqui não há estoque).
  */
-export function MapaRede({ postos, origem, aoAbrir }: PropsMapaRede) {
+export function MapaRede({ postos, origem, aoAbrir, aoMostrarCartao }: PropsMapaRede) {
   const { cores, escuro } = useTema();
   const mapa = useRef<MapView>(null);
   const ordenados = useMemo(
@@ -106,7 +112,14 @@ export function MapaRede({ postos, origem, aoAbrir }: PropsMapaRede) {
       </View>
 
       {atual ? (
-        <View style={[estilos.cartao, { backgroundColor: cores.superficie }, sombraCartao(cores)]}>
+        // `key` pelo posto: a cada pino tocado o cartão é outro, e o `onLayout` avisa de novo, já com o
+        // tamanho certo (rolar antes disso pararia no fim antigo da tela).
+        <View
+          key={chave(atual)}
+          testID="cartao-posto-rede"
+          onLayout={escolhido !== null ? aoMostrarCartao : undefined}
+          style={[estilos.cartao, { backgroundColor: cores.superficie }, sombraCartao(cores)]}
+        >
           <Texto variante="legenda" secundario>
             {origem && chave(atual) === chave(ordenados[0]!) ? "O mais perto de você" : "Posto escolhido"}
           </Texto>
@@ -126,7 +139,7 @@ export function MapaRede({ postos, origem, aoAbrir }: PropsMapaRede) {
 }
 
 const estilos = StyleSheet.create({
-  // A aba Mapa não rola: o mapa ocupa o que sobra entre o título e o cartão do posto.
+  // O mapa ocupa o que sobra entre o título e o cartão do posto; se não couber tudo (letra grande), a aba rola.
   conteudo: { flex: 1, gap: espaco.sm },
   moldura: { flex: 1, minHeight: 220, borderRadius: RAIO_CARTAO, borderWidth: 1, overflow: "hidden" },
   alvo: { width: ALVO_MINIMO, height: ALVO_MINIMO, alignItems: "center", justifyContent: "center" },

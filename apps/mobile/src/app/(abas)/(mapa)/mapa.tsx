@@ -1,7 +1,7 @@
 import type { Snapshot, Ubs } from "@tem-remedio/shared";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { useMemo, useRef } from "react";
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { Botao } from "@/componentes/Botao";
 import { ComDados } from "@/componentes/ComDados";
 import { Faixa, TituloFaixa } from "@/componentes/Faixa";
@@ -16,17 +16,21 @@ import { distanciaKm, formatarDistancia } from "@/postos/distancia";
 import { useOrigem } from "@/postos/origem";
 import { ehUnidadePrisional } from "@/postos/postos";
 import { espaco, useTema } from "@/tema";
+import { useAnimar } from "@/util/movimento";
 
 /** Na web (sem mapa), quantos postos aparecem na lista. */
 const NA_LISTA = 10;
 
 /**
  * Aba Mapa: todas as farmácias de UBS, para achar a mais perto e ver se está aberta.
- * No celular a tela não rola: o mapa ocupa o espaço que sobra, e arrastar mexe só nele (sem disputar com a
- * rolagem da tela). Na web, sem mapa, os postos em lista numa tela que rola.
+ * No celular o mapa ocupa o espaço que sobra, e arrastar nele mexe só no mapa. A tela só rola quando não
+ * cabe tudo (letra grande): aí, ao tocar num pino, ela rola até o cartão do posto, que senão ficaria
+ * atrás do menu. Na web, sem mapa, os postos em lista numa tela que rola.
  */
 export default function Mapa() {
   const { cores } = useTema();
+  const animar = useAnimar();
+  const rolagem = useRef<ScrollViewInstance>(null);
   const titulo = <TituloFaixa titulo="Mapa dos postos" subtitulo="Todas as farmácias de UBS do DF" />;
   if (!MAPA_REDE_DISPONIVEL) {
     return (
@@ -38,14 +42,22 @@ export default function Mapa() {
   return (
     <View style={[estilos.fixa, { backgroundColor: cores.fundo }]}>
       <Faixa>{titulo}</Faixa>
-      <View style={estilos.conteudoFixo}>
-        <ComDados>{(snapshot) => <Conteudo snapshot={snapshot} />}</ComDados>
-      </View>
+      <ScrollView ref={rolagem} style={estilos.fixa} contentContainerStyle={estilos.conteudoFixo}>
+        <ComDados>
+          {(snapshot) => <Conteudo snapshot={snapshot} aoMostrarCartao={() => rolagem.current?.scrollToEnd({ animated: animar })} />}
+        </ComDados>
+      </ScrollView>
     </View>
   );
 }
 
-function Conteudo({ snapshot }: { snapshot: Snapshot }) {
+interface PropsConteudo {
+  snapshot: Snapshot;
+  /** Depois do toque num pino, quando o cartão do posto aparece embaixo do mapa. */
+  aoMostrarCartao?: () => void;
+}
+
+function Conteudo({ snapshot, aoMostrarCartao }: PropsConteudo) {
   const router = useRouter();
   const { cores } = useTema();
   const origem = useOrigem(snapshot);
@@ -72,7 +84,7 @@ function Conteudo({ snapshot }: { snapshot: Snapshot }) {
       ) : null}
 
       {MAPA_REDE_DISPONIVEL ? (
-        <MapaRede postos={postos} origem={coordenadas} aoAbrir={abrir} />
+        <MapaRede postos={postos} origem={coordenadas} aoAbrir={abrir} aoMostrarCartao={aoMostrarCartao} />
       ) : (
         <ListaSemMapa postos={postos} coordenadas={coordenadas} aoAbrir={abrir} corIcone={cores.textoSecundario} />
       )}
@@ -118,7 +130,8 @@ function ListaSemMapa({ postos, coordenadas, aoAbrir, corIcone }: PropsLista) {
 
 const estilos = StyleSheet.create({
   fixa: { flex: 1 },
-  conteudoFixo: { flex: 1, padding: espaco.md, gap: espaco.sm },
+  // `flexGrow`: quando tudo cabe, o conteúdo enche a tela e o mapa fica com o que sobra; quando não cabe, rola.
+  conteudoFixo: { flexGrow: 1, padding: espaco.md, gap: espaco.sm },
   lista: { gap: espaco.sm },
   linha: { flexDirection: "row", alignItems: "center", gap: espaco.sm },
   flex: { flex: 1 },
